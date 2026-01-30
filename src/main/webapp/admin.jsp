@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-    <h1>自分専用CMS</h1>
+    <h1>R</h1>
 
     <div class="box">
         <h3>📝 新規投稿</h3>
