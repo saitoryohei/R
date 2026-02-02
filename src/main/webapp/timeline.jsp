@@ -1,7 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ page import="java.util.*, model.Post" %>
 <%
-    // データ受け取り
     List<Post> list = (List<Post>) request.getAttribute("list");
     if (list == null) list = new ArrayList<>();
 %>
@@ -13,55 +12,61 @@
 <style>
     /* --- 全体のリセット --- */
     body {
-        background-color: #000000; /* 真っ黒な背景 */
-        color: #e7e9ea;            /* オフホワイトの文字 */
+        background-color: #000000;
+        color: #e7e9ea;
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         margin: 0;
         display: flex;
-        justify-content: center;   /* 中央寄せ */
+        justify-content: center;
     }
 
-    /* --- メインのカラム（スマホっぽい縦長エリア） --- */
+    /* --- メインレイアウト --- */
     .container {
         width: 100%;
-        max-width: 600px; /* PCで見ても幅広になりすぎないように */
-        border-left: 1px solid #2f3336;  /* 暗いグレーの境界線 */
+        max-width: 600px;
+        border-left: 1px solid #2f3336;
         border-right: 1px solid #2f3336;
         min-height: 100vh;
     }
 
-    /* --- ヘッダー（ロゴがある場所） --- */
+    /* --- ヘッダー（ログアウトボタン修正） --- */
     .header {
         position: sticky;
         top: 0;
-        background-color: rgba(0, 0, 0, 0.65); /* 半透明の黒 */
-        backdrop-filter: blur(12px);           /* すりガラス効果 */
+        background-color: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(12px);
         border-bottom: 1px solid #2f3336;
         padding: 10px 16px;
         z-index: 100;
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: space-between; /* 左右に配置 */
     }
     
-    .logo-img {
-        width: 90px; /* ロゴのサイズ調整 */
-        height: auto;
-    }
+    .logo-img { width: 80px; height: auto; }
 
-    .logout-link {
-        color: #71767b;
+    /* ▼▼▼ 修正1：ログアウトをボタン化 ▼▼▼ */
+    .logout-btn {
+        color: #eff3f4;
         text-decoration: none;
         font-size: 14px;
+        font-weight: bold;
+        border: 1px solid #536471; /* グレーの枠線 */
+        padding: 6px 16px;
+        border-radius: 9999px;     /* 丸いボタン */
+        transition: background-color 0.2s;
     }
-    .logout-link:hover { color: #1d9bf0; }
+    .logout-btn:hover {
+        background-color: rgba(239, 243, 244, 0.1); /* ホバー時にうっすら白く */
+    }
 
-    /* --- 投稿エリア --- */
+    /* --- 投稿フォーム --- */
     .post-box {
         padding: 16px;
         border-bottom: 1px solid #2f3336;
     }
-    
+    .post-box::after { content: ""; display: block; clear: both; } /* clearfix */
+
     textarea {
         width: 100%;
         background-color: transparent;
@@ -75,42 +80,48 @@
     }
 
     .post-btn {
-        background-color: #1d9bf0; /* あの「水色」 */
+        background-color: #1d9bf0;
         color: white;
         border: none;
         padding: 8px 16px;
-        border-radius: 9999px;     /* 丸っこいボタン */
+        border-radius: 9999px;
         font-weight: bold;
         cursor: pointer;
-        float: right;              /* 右寄せ */
+        float: right;
+        transition: background-color 0.2s;
     }
     .post-btn:hover { background-color: #1a8cd8; }
 
-    /* --- タイムライン（投稿一覧） --- */
+    /* --- タイムライン（日時と本文の修正） --- */
     .tweet {
         padding: 16px;
         border-bottom: 1px solid #2f3336;
         transition: background-color 0.2s;
     }
-    .tweet:hover {
-        background-color: #080808; /* ホバー時にうっすら明るく */
-    }
+    .tweet:hover { background-color: #080808; }
 
     .user-info {
         font-weight: bold;
+        color: #e7e9ea;
         margin-bottom: 4px;
+        display: flex; /* 横並びにする */
+        align-items: baseline;
     }
+    
     .time {
-        color: #71767b;
+        color: #71767b; /* グレー文字 */
         font-weight: normal;
-        margin-left: 5px;
+        margin-left: 8px; /* 名前との間隔 */
         font-size: 14px;
     }
 
     .content {
+        color: #e7e9ea;
         line-height: 1.5;
         font-size: 15px;
-        white-space: pre-wrap; /* 改行をそのまま表示 */
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        margin-top: 2px;
     }
 
     .actions {
@@ -124,48 +135,39 @@
         color: #71767b;
         font-size: 12px;
         cursor: pointer;
+        transition: color 0.2s;
     }
-    .delete-btn:hover { color: #f4212e; /* 削除ボタンは赤く */ }
-    
-    /* クリアフィックス（float解除用） */
-    .clearfix::after {
-        content: "";
-        display: block;
-        clear: both;
-    }
+    .delete-btn:hover { color: #f4212e; }
+
 </style>
 </head>
 <body>
 
 <div class="container">
     <div class="header">
-        <img src="images/r.png" alt="R Logo" class="logo-img">
-        <a href="LogoutServlet" class="logout-link">ログアウト</a>
+        <img src="images/r.png" alt="R" class="logo-img">
+        <a href="LogoutServlet" class="logout-btn">ログアウト</a>
     </div>
 
-    <div class="post-box clearfix">
+    <div class="post-box">
         <form action="PostServlet" method="post">
-            <textarea name="content" rows="3" placeholder="Rが講義中にのみ開かれるサーバー、それが「R」！"></textarea>
+            <textarea name="content" rows="3" placeholder="いまどうしてる？"></textarea>
             <button type="submit" class="post-btn">ポストする</button>
         </form>
     </div>
 
     <div id="timeline-area">
-        <% 
-     // 最後（新しい）からスタートして、0番まで戻る
-        for(int i = list.size() - 1; i >= 0; i--) {
-            Post p = list.get(i);
-            // 投稿データを逆順（新しい順）に表示したい場合はここを工夫
-        %>
+        <% for(Post p : list) { %>
             <div class="tweet">
                 <div class="user-info">
                     Anonymous User <span class="time"><%= p.getDate() %></span>
                 </div>
+                
                 <div class="content"><%= p.getContent() %></div>
                 
                 <div class="actions">
                     <form action="DeleteServlet" method="get" style="display:inline;">
-                        <input type="hidden" name="index" value="<%= i %>">
+                        <input type="hidden" name="id" value="<%= p.getId() %>">
                         <button type="submit" class="delete-btn">削除</button>
                     </form>
                 </div>
@@ -175,24 +177,14 @@
 </div>
 
 <script>
-    // ページが開いてから自動更新チェックを開始
+    // 入力中は更新しないスクリプト
     setInterval(function() {
-        
-        // いま、カーソルがどこにあるか調べる
         var activeElement = document.activeElement;
-        
-        // 「テキストエリア」か「入力欄」にカーソルがあるか？
         var isTyping = (activeElement.tagName === "TEXTAREA" || activeElement.tagName === "INPUT");
-
-        if (isTyping) {
-            // 入力中なら、何もしない（更新をスキップ！）
-            console.log("入力中なので更新を我慢しました");
-        } else {
-            // 入力していない時だけ、更新する
+        if (!isTyping) {
             window.location.href = "TimelineServlet";
         }
-
-    }, 10000); // ★ここの数字はお好みで（10000 = 10秒）
+    }, 10000);
 </script>
 
 </body>
