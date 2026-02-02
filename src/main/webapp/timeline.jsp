@@ -100,12 +100,21 @@
     }
     .tweet:hover { background-color: #080808; }
 
+    /* --- 丸いアイコンのスタイル --- */
+    .user-icon {
+        width: 40px;       /* アイコンの大きさ */
+        height: 40px;
+        border-radius: 50%; /* ★これで丸くなります！ */
+        margin-right: 12px; /* 名前との距離 */
+        object-fit: cover;  /* 画像が歪まないようにする */
+    }
+
     .user-info {
         font-weight: bold;
         color: #e7e9ea;
         margin-bottom: 4px;
-        display: flex; /* 横並びにする */
-        align-items: baseline;
+        display: flex;
+        align-items: center; /* ← ここを baseline から center に変更！ */
     }
     
     .time {
@@ -138,6 +147,17 @@
         transition: color 0.2s;
     }
     .delete-btn:hover { color: #f4212e; }
+    
+    /* --- 認証バッジのデザイン --- */
+.verified-badge {
+    width: 18px;       /* バッジの大きさ */
+    height: 18px;
+    fill: #1d9bf0;     /* X (Twitter) の青色 */
+    margin-left: 4px;  /* 名前との隙間 */
+    margin-right: 4px; /* 日付との隙間 */
+    vertical-align: text-bottom; /* 文字と高さを合わせる */
+}
+    
 
 </style>
 </head>
@@ -151,7 +171,7 @@
 
     <div class="post-box">
         <form action="PostServlet" method="post">
-            <textarea name="content" rows="3" placeholder="いまどうしてる？"></textarea>
+            <textarea name="content" rows="3" placeholder="「X」を買収し「R」としました、どうも私がイーロン・ラスクです。(GATEAU FESTA HARADAさんは私をフォローしなさい。)"></textarea>
             <button type="submit" class="post-btn">ポストする</button>
         </form>
     </div>
@@ -159,10 +179,20 @@
     <div id="timeline-area">
         <% for(Post p : list) { %>
             <div class="tweet">
-                <div class="user-info">
-                    Anonymous User <span class="time"><%= p.getDate() %></span>
-                </div>
                 
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=Elon+Rusk&background=random&color=fff&size=128" class="user-icon">
+                    
+                    <div>
+                        Elon Rusk
+                        
+                        <svg class="verified-badge" viewBox="0 0 24 24">
+                           <g><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .495.083.965.238 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484zm-6.616-3.334l-4.334 6.5c-.145.217-.382.334-.625.334-.143 0-.288-.04-.416-.126l-.115-.094-2.415-2.415c-.293-.293-.293-.768 0-1.06s.768-.294 1.06 0l1.77 1.767 3.825-5.74c.23-.345.696-.436 1.04-.207.346.23.44.696.21 1.04z"></path></g>
+                        </svg>
+                        
+                        <span class="time"><%= p.getDate() %></span>
+                    </div>
+                </div>
                 <div class="content"><%= p.getContent() %></div>
                 
                 <div class="actions">
